@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Gallery</title>
+</head>
+<body>
+    <a href="home.php">กลับหน้าแรก</a>
+    <h1>Gallery</h1>
+    <p>เลือกไฟล์ .gif, .jpeg, .txt หรือ .docx ขนาดไม่เกิน 50 KB</p>
+
+    <!-- multipart/form-data ทำให้ฟอร์มส่งไฟล์ได้ -->
+    <form action="upload.php" method="post" enctype="multipart/form-data">
+        <label for="file1">เลือกไฟล์</label>
+        <input type="file" name="file1" id="file1" accept=".gif,.jpeg,.txt,.docx" required>
+        <button type="submit">อัปโหลด</button>
+    </form>
+</body>
+</html>
