@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ผลการอัปโหลด</title>
+</head>
+<body>
+    <a href="gallery.php">กลับไปหน้า Gallery</a>
+    <h1>ผลการอัปโหลด</h1>
+
+    <?php
+    // เช็กว่าได้รับไฟล์จากช่อง file1 และ PHP รับไฟล์สำเร็จ
+    if (!isset($_FILES['file1']) || $_FILES['file1']['error'] !== UPLOAD_ERR_OK) {
+        exit('กรุณาเลือกไฟล์ หรืออัปโหลดใหม่อีกครั้ง');
+    }
+
+    // ดึงเฉพาะชื่อไฟล์ แล้วตรวจนามสกุล
+    $file = $_FILES['file1'];
+    $name = basename($file['name']);
+    $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    $allowed = ['gif', 'jpeg', 'txt', 'docx'];
+
+    if (!in_array($extension, $allowed, true)) {
+        exit('นามสกุลไฟล์ไม่ตรงตามที่กำหนด');
+    }
+
+    // ขนาดใน $_FILES เป็นไบต์ จึงคูณด้วย 1024
+    if ($file['size'] > 50 * 1024) {
+        exit('ไฟล์มีขนาดเกิน 50 KB');
+    }
+
+    // สร้างโฟลเดอร์ images ถ้ายังไม่มี
+    $folder = __DIR__ . '/images';
+
+    if (!is_dir($folder) && !mkdir($folder)) {
+        exit('สร้างโฟลเดอร์เก็บไฟล์ไม่สำเร็จ');
+    }
+
+    // ถ้ามีไฟล์ชื่อนี้แล้ว ให้หยุดก่อนเขียนทับ
+    $destination = $folder . '/' . $name;
+
+    if (file_exists($destination)) {
+        exit('มีไฟล์ชื่อนี้อยู่แล้ว');
+    }
+
+    // ย้ายไฟล์จากที่พักชั่วคราวมาเก็บใน images
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        exit('บันทึกไฟล์ไม่สำเร็จ');
+    }
+
+    // แสดงข้อความสำเร็จ และแสดงตัวอย่างเฉพาะไฟล์รูป
+    echo '<p>อัปโหลดสำเร็จ</p>';
+
+    if ($extension === 'gif' || $extension === 'jpeg') {
+        echo '<img src="images/' . rawurlencode($name) . '" alt="รูปที่อัปโหลด" width="300">';
+    }
+    ?>
+</body>
+</html>
